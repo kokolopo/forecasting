@@ -19,11 +19,11 @@ export const createProductSchema = z.object({
     .min(1, 'Brand wajib diisi')
     .max(100),
   price: z
-    .number({ invalid_type_error: 'Harga harus berupa angka' })
+    .number({ message: 'Harga harus berupa angka' })
     .positive('Harga harus lebih dari 0')
     .max(999999999, 'Harga terlalu besar'),
   status: z.enum(['active', 'inactive'], {
-    errorMap: () => ({ message: 'Status harus active atau inactive' }),
+    message: 'Status harus active atau inactive',
   }),
 });
 

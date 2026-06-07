@@ -117,13 +117,6 @@ export function buildSearchParams(params: Record<string, string | number | boole
 }
 
 /**
- * Sleep helper for async operations.
- */
-export function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-/**
  * Color palette for charts.
  */
 export const CHART_COLORS = [

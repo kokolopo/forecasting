@@ -9,14 +9,14 @@ export const createSaleSchema = z.object({
     .string()
     .uuid('Produk tidak valid'),
   quantity: z
-    .number({ invalid_type_error: 'Jumlah harus berupa angka' })
+    .number({ message: 'Jumlah harus berupa angka' })
     .int('Jumlah harus bilangan bulat')
     .positive('Jumlah harus lebih dari 0')
-    .max(999999, 'Jumlah terlalu besar'),
+    .max(1000000, 'Jumlah terlalu besar'),
   unit_price: z
-    .number({ invalid_type_error: 'Harga satuan harus berupa angka' })
-    .positive('Harga satuan harus lebih dari 0')
-    .max(999999999, 'Harga satuan terlalu besar'),
+    .number({ message: 'Harga harus berupa angka' })
+    .positive('Harga harus lebih dari 0')
+    .max(999999999, 'Harga terlalu besar'),
 });
 
 export const updateSaleSchema = createSaleSchema.partial().extend({
