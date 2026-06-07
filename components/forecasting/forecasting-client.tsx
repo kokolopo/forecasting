@@ -262,22 +262,29 @@ export function ForecastingClient({ products }: ForecastingClientProps) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {result.historical.map((h) => (
+                    {result.forecasted
+                      .map((f, i) => ({
+                        f,
+                        lower: result.confidence_intervals[i]?.lower ?? 0,
+                        upper: result.confidence_intervals[i]?.upper ?? 0,
+                      }))
+                      .reverse()
+                      .map(({ f, lower, upper }) => (
+                        <TableRow key={f.date} className="bg-amber-50/50 dark:bg-amber-400/5">
+                          <TableCell className="text-sm font-medium">{f.label}</TableCell>
+                          <TableCell className="text-right text-muted-foreground">-</TableCell>
+                          <TableCell className="text-right font-bold text-amber-600">{formatNumber(f.value)}</TableCell>
+                          <TableCell className="text-right text-sm hidden sm:table-cell">{formatNumber(lower)}</TableCell>
+                          <TableCell className="text-right text-sm hidden sm:table-cell">{formatNumber(upper)}</TableCell>
+                        </TableRow>
+                      ))}
+                    {[...result.historical].reverse().map((h) => (
                       <TableRow key={h.date}>
                         <TableCell className="text-sm">{h.label}</TableCell>
                         <TableCell className="text-right font-medium">{formatNumber(h.value)}</TableCell>
                         <TableCell className="text-right text-muted-foreground">-</TableCell>
                         <TableCell className="text-right text-muted-foreground hidden sm:table-cell">-</TableCell>
                         <TableCell className="text-right text-muted-foreground hidden sm:table-cell">-</TableCell>
-                      </TableRow>
-                    ))}
-                    {result.forecasted.map((f, i) => (
-                      <TableRow key={f.date} className="bg-amber-50/50 dark:bg-amber-400/5">
-                        <TableCell className="text-sm font-medium">{f.label}</TableCell>
-                        <TableCell className="text-right text-muted-foreground">-</TableCell>
-                        <TableCell className="text-right font-bold text-amber-600">{formatNumber(f.value)}</TableCell>
-                        <TableCell className="text-right text-sm hidden sm:table-cell">{formatNumber(result.confidence_intervals[i]?.lower ?? 0)}</TableCell>
-                        <TableCell className="text-right text-sm hidden sm:table-cell">{formatNumber(result.confidence_intervals[i]?.upper ?? 0)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
