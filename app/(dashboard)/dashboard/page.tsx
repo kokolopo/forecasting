@@ -5,6 +5,7 @@ import { KPICards } from "@/components/dashboard/kpi-cards";
 import { SalesTrendChart } from "@/components/dashboard/sales-trend-chart";
 import { RevenueTrendChart } from "@/components/dashboard/revenue-trend-chart";
 import { ProductDistributionChart } from "@/components/dashboard/product-distribution-chart";
+import { ProductSalesTrendChart } from "@/components/dashboard/product-sales-trend-chart";
 import { RecentForecasts } from "@/components/dashboard/recent-forecasts";
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 
@@ -18,7 +19,7 @@ async function DashboardContent() {
     getLatestForecasts(5),
   ]);
 
-  const { totalSales, monthlyData, distribution } = dashboardData;
+  const { totalSales, monthlyData, distribution, productTrends } = dashboardData;
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -28,6 +29,9 @@ async function DashboardContent() {
         totalRevenue={totalSales.total_revenue}
         monthlyData={monthlyData}
       />
+
+      {/* Product Sales Trend — Full Width */}
+      <ProductSalesTrendChart data={productTrends} />
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">

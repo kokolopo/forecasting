@@ -212,4 +212,42 @@ export class SalesRepository {
       .map(([product_name, total_quantity]) => ({ product_name, total_quantity }))
       .sort((a, b) => b.total_quantity - a.total_quantity);
   }
+
+  static async getMonthlyByProduct(): Promise<{ month: string; [productName: string]: number | string }[]> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('sales')
+      .select('sales_date, quantity, product:products(product_name)')
+      .order('sales_date', { ascending: true });
+
+    if (error) throw new Error(`Failed to fetch product trends: ${error.message}`);
+
+    // Build a map: month -> { productName -> totalQty }
+    const monthProductMap = new Map<string, Map<string, number>>();
+    const allProducts = new Set<string>();
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (data as any[]).forEach((sale) => {
+      const month = sale.sales_date.substring(0, 7);
+      const productName = sale.product?.product_name ?? 'Unknown';
+      allProducts.add(productName);
+
+      if (!monthProductMap.has(month)) {
+        monthProductMap.set(month, new Map());
+      }
+      const productMap = monthProductMap.get(month)!;
+      productMap.set(productName, (productMap.get(productName) || 0) + sale.quantity);
+    });
+
+    // Convert to flat array for Recharts
+    const months = Array.from(monthProductMap.keys()).sort();
+    return months.map((month) => {
+      const productMap = monthProductMap.get(month)!;
+      const entry: { month: string; [key: string]: number | string } = { month };
+      allProducts.forEach((product) => {
+        entry[product] = productMap.get(product) || 0;
+      });
+      return entry;
+    });
+  }
 }

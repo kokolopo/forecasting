@@ -134,13 +134,14 @@ export async function getMonthlyAggregate(productId: string) {
 
 export async function getDashboardData() {
   try {
-    const [totalSales, monthlyData, distribution] = await Promise.all([
+    const [totalSales, monthlyData, distribution, productTrends] = await Promise.all([
       SalesRepository.getTotalSales(),
       SalesRepository.getAllMonthlyAggregate(),
       SalesRepository.getProductSalesDistribution(),
+      SalesRepository.getMonthlyByProduct(),
     ]);
 
-    return { totalSales, monthlyData, distribution };
+    return { totalSales, monthlyData, distribution, productTrends };
   } catch (error) {
     throw new Error(error instanceof Error ? error.message : 'Gagal memuat data dashboard');
   }

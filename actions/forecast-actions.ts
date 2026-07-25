@@ -68,6 +68,63 @@ export async function runForecast(formData: FormData): Promise<{ data?: Forecast
   }
 }
 
+export async function runForecastAll(forecastPeriods: number): Promise<{
+  results: ForecastResult[];
+  errors: { product_name: string; message: string }[];
+}> {
+  const products = await ProductRepository.getActiveProducts();
+  const results: ForecastResult[] = [];
+  const errors: { product_name: string; message: string }[] = [];
+
+  for (const product of products) {
+    try {
+      const monthlyData = await SalesRepository.getMonthlyAggregate(product.id);
+      if (monthlyData.length < 4) {
+        errors.push({
+          product_name: product.product_name,
+          message: `Hanya ${monthlyData.length} bulan data (minimal 4)`,
+        });
+        continue;
+      }
+
+      const result = await ARIMAEngine.forecast(
+        monthlyData,
+        product.id,
+        product.product_name,
+        forecastPeriods
+      );
+
+      // Save to database
+      const forecastRecords = result.forecasted.map((f, i) => ({
+        product_id: product.id,
+        forecast_period: forecastPeriods,
+        forecast_date: f.date + '-01',
+        forecast_value: f.value,
+        actual_value: null,
+        upper_bound: result.confidence_intervals[i]?.upper ?? null,
+        lower_bound: result.confidence_intervals[i]?.lower ?? null,
+        mae: result.metrics.mae,
+        mape: result.metrics.mape,
+        rmse: result.metrics.rmse,
+        parameters: result.parameters,
+      }));
+
+      await ForecastRepository.createMany(forecastRecords);
+      results.push(result);
+    } catch (err) {
+      errors.push({
+        product_name: product.product_name,
+        message: err instanceof Error ? err.message : 'Forecast gagal',
+      });
+    }
+  }
+
+  revalidatePath('/forecasting');
+  revalidatePath('/dashboard');
+
+  return { results, errors };
+}
+
 export async function getForecasts() {
   try {
     return await ForecastRepository.getAll();
